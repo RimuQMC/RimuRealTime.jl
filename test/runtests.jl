@@ -44,3 +44,7 @@ end
 @safetestset "QDSimulation Test" begin
     include("QDSimulationTest.jl")
 end
+
+@safetestset "FubiniStudy Test" begin
+    include("FubiniStudyTest.jl")
+end

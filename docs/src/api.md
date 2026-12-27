@@ -11,4 +11,6 @@ CurrentModule = RimuRealTime
 
 ```@docs
 FullOverlaps
+fubini_study_distance
+FubiniStudyProjector
 ```

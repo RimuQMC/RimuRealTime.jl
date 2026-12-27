@@ -6,7 +6,7 @@ using OrderedCollections: OrderedCollections, LittleDict
 using Parameters: Parameters, @pack!, @unpack
 using ProgressLogging: ProgressLogging, @logprogress, @withprogress
 using Random: RandomDevice
-using LinearAlgebra: I, ishermitian, isdiag
+using LinearAlgebra: I, diag, ishermitian, isdiag
 using KrylovKit: exponentiate
 using Rimu: Rimu, AbstractDVec, AbstractFockAddress, AbstractHamiltonian, DictVectors,
     AbstractObservable, AbstractOperator, AbstractOperatorColumn, AdjointKnown, dot_from_right,
@@ -54,6 +54,7 @@ include("pec.jl")
 include("runge_kutta.jl")
 include("euler.jl")
 include("product.jl")
+include("fubini_study.jl")
 
 export FirstOrderTimeEvolution, NthOrderTimeEvolution, ExponentialSampler
 export Clock, ClockAddress, ClockOperator, ClockObservable, clock_projector
@@ -64,5 +65,6 @@ export ScalingStrategy, NoScaling, ConstantScaling, DynamicScaling
 export init, step!, solve, solve!
 export Norm2LeapfrogProjector, Norm2LeapfrogComplexProjector, InternalCoherence
 export FullOverlaps
+export fubini_study_distance, FubiniStudyProjector
 
 end
