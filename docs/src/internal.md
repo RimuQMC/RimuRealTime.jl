@@ -20,6 +20,8 @@ ExactSingleState
 TimeStepParameters
 component_dot_products
 full_overlaps
+fubini_study_angle
+fubini_study_matrix
 advance!
 ```
 

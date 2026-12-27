@@ -130,7 +130,8 @@ end
         n_replicas=2;
         operator=nothing,
         vecnorm=true,
-        name="overlap"
+        name="overlap",
+        fubini_study=false
     ) <: ReplicaStrategy{n_replicas}
 
 Compute replica overlaps and report each set as an `n_replicas × n_replicas` matrix. Rows
@@ -142,12 +143,16 @@ which reports the individual off-diagonal overlaps separately.
 to omit vector-vector overlaps. The vector-overlap column is named `name`. Operator columns
 use `Op1`, `Op2`, and so on.
 
+Set `fubini_study=true` to also report the matrix of pairwise
+[`fubini_study_distance`](@ref)s in the column `fubini_study`. Requires `vecnorm=true`.
+
 For a detailed description also read [`Rimu.AllOverlaps`](@extref).
 See also [`Rimu.ReplicaStrategy`](@extref).
 """
 struct FullOverlaps{N,O,VECNORM} <: ReplicaStrategy{N}
     operators::O
     name::String
+    fubini_study::Bool
 end
 
 const TupleOrVector = Union{Tuple, Vector}
@@ -156,7 +161,8 @@ function FullOverlaps(
     n_replicas=2;
     operator=nothing,
     vecnorm=true,
-    name="overlap"
+    name="overlap",
+    fubini_study=false
 )
     n_replicas isa Integer || throw(ArgumentError("n_replicas must be an integer"))
     if isnothing(operator)
@@ -170,8 +176,11 @@ function FullOverlaps(
         operators = (operator,)
     end
 
+    fubini_study && !vecnorm && throw(ArgumentError("`fubini_study` requires `vecnorm=true`"))
     !vecnorm && isempty(operators) && return NoStats(n_replicas)
-    return FullOverlaps{n_replicas,typeof(operators),vecnorm}(operators, string(name))
+    return FullOverlaps{n_replicas,typeof(operators),vecnorm}(
+        operators, string(name), fubini_study
+    )
 end
 
 function Rimu.replica_stats(
@@ -179,7 +188,9 @@ function Rimu.replica_stats(
 ) where {N,VECNORM}
     vecs = SVector{N}(states[i].v for i in 1:N)
     wms = SVector{N}(states[i].wm for i in 1:N)
-    return full_overlaps(rs.operators, vecs, wms, Val(VECNORM); name=rs.name)
+    names, values = full_overlaps(rs.operators, vecs, wms, Val(VECNORM); name=rs.name)
+    rs.fubini_study || return names, values
+    return (names..., "fubini_study"), (values..., fubini_study_matrix(first(values)))
 end
 
 function Rimu.ProjectorMonteCarloProblem{N,S}(
@@ -266,5 +277,5 @@ function Rimu.undo_transforms(
     if identity ≢ IdentityOperator()
         operators = (operators..., identity)
     end
-    return FullOverlaps{N,typeof(operators),VECNORM}(operators, strat.name)
+    return FullOverlaps{N,typeof(operators),VECNORM}(operators, strat.name, strat.fubini_study)
 end
